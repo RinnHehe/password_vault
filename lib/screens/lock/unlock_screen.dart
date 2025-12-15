@@ -17,6 +17,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     final savedHash = await DatabaseHelper.instance.getSavedPinHash();
     final inputHash = HashService.hashPin(_pinController.text);
 
+    if (!mounted) return;
     if (inputHash == savedHash) {
       Navigator.pushReplacementNamed(context, '/home');
     } else {
