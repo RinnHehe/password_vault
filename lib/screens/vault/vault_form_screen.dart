@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/database/database_helper.dart';
+import '../../core/security/encryption_service.dart';
 import '../../models/vault_item.dart';
 
 class VaultFormScreen extends StatefulWidget {
@@ -21,16 +22,24 @@ class _VaultFormScreenState extends State<VaultFormScreen> {
     if (widget.item != null) {
       titleCtrl.text = widget.item!.title;
       userCtrl.text = widget.item!.username ?? '';
-      passCtrl.text = widget.item!.passwordEncrypted;
+      // Decrypt password for display in form
+      try {
+        passCtrl.text = EncryptionService.decryptText(widget.item!.passwordEncrypted);
+      } catch (e) {
+        // Fallback if password is not encrypted (old data)
+        passCtrl.text = widget.item!.passwordEncrypted;
+      }
     }
   }
 
   Future<void> _save() async {
+    final encryptedPassword = EncryptionService.encryptText(passCtrl.text);
+
     final item = VaultItem(
       id: widget.item?.id,
       title: titleCtrl.text,
       username: userCtrl.text,
-      passwordEncrypted: passCtrl.text,
+      passwordEncrypted: encryptedPassword,
       createdAt: DateTime.now().toIso8601String(),
     );
 
