@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../../models/vault_item.dart';
 
 class DatabaseHelper {
   // Singleton
@@ -41,5 +42,56 @@ class DatabaseHelper {
         updated_at TEXT
       )
     ''');
+  }
+
+  // CRUD: INSERT
+  Future<int> insertVaultItem(VaultItem item) async {
+    final db = await database;
+    return await db.insert('vault_items', item.toMap());
+  }
+
+  // CRUD: READ ALL
+  Future<List<VaultItem>> getAllVaultItems() async {
+    final db = await database;
+    final List<Map<String, dynamic>> result = await db.query(
+      'vault_items',
+      orderBy: 'id DESC',
+    );
+    return result.map((e) => VaultItem.fromMap(e)).toList();
+  }
+
+  // CRUD: READ ONE
+  Future<VaultItem?> getVaultItem(int id) async {
+    final db = await database;
+    final result = await db.query(
+      'vault_items',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (result.isEmpty) return null;
+    return VaultItem.fromMap(result.first);
+  }
+
+  // CRUD: UPDATE
+  Future<int> updateVaultItem(VaultItem item) async {
+    if (item.id == null) {
+      throw ArgumentError('item.id is required for update');
+    }
+    final db = await database;
+    final data = Map<String, dynamic>.from(item.toMap());
+    data.remove('id');
+    data['updated_at'] = DateTime.now().toIso8601String();
+    return await db.update(
+      'vault_items',
+      data,
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  // CRUD: DELETE
+  Future<int> deleteVaultItem(int id) async {
+    final db = await database;
+    return await db.delete('vault_items', where: 'id = ?', whereArgs: [id]);
   }
 }
