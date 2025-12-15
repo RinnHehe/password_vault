@@ -74,16 +74,10 @@ class DatabaseHelper {
 
   // CRUD: UPDATE
   Future<int> updateVaultItem(VaultItem item) async {
-    if (item.id == null) {
-      throw ArgumentError('item.id is required for update');
-    }
     final db = await database;
-    final data = Map<String, dynamic>.from(item.toMap());
-    data.remove('id');
-    data['updated_at'] = DateTime.now().toIso8601String();
     return await db.update(
       'vault_items',
-      data,
+      item.toMap(),
       where: 'id = ?',
       whereArgs: [item.id],
     );

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'core/database/database_helper.dart';
-import 'screens/home_screen.dart';
+import 'screens/vault/vault_list_screen.dart';
 import 'screens/lock/set_pin_screen.dart';
 import 'screens/lock/unlock_screen.dart';
 
@@ -42,7 +42,7 @@ class PasswordVaultApp extends StatelessWidget {
           return snapshot.data! ? const UnlockScreen() : const SetPinScreen();
         },
       ),
-      routes: {'/home': (_) => const HomeScreen()},
+      routes: {'/home': (_) => const VaultListScreen()},
     );
   }
 }
