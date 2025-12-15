@@ -94,4 +94,26 @@ class DatabaseHelper {
     final db = await database;
     return await db.delete('vault_items', where: 'id = ?', whereArgs: [id]);
   }
+
+  // PIN Management
+  Future<bool> hasPin() async {
+    final db = await database;
+    final result = await db.query('app_lock');
+    return result.isNotEmpty;
+  }
+
+  Future<void> savePin(String pinHash) async {
+    final db = await database;
+    await db.insert('app_lock', {
+      'pin_hash': pinHash,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<String?> getSavedPinHash() async {
+    final db = await database;
+    final result = await db.query('app_lock', limit: 1);
+    if (result.isEmpty) return null;
+    return result.first['pin_hash'] as String;
+  }
 }
