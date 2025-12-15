@@ -40,7 +40,6 @@ class _VaultFormScreenState extends State<VaultFormScreen> {
       await DatabaseHelper.instance.updateVaultItem(item);
     }
 
-    if (!mounted) return;
     Navigator.pop(context);
   }
 

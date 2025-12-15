@@ -21,7 +21,6 @@ class VaultDetailScreen extends StatelessWidget {
                 context,
                 MaterialPageRoute(builder: (_) => VaultFormScreen(item: item)),
               );
-              if (!mounted) return;
               Navigator.pop(context);
             },
           ),
@@ -29,7 +28,6 @@ class VaultDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.delete),
             onPressed: () async {
               await DatabaseHelper.instance.deleteVaultItem(item.id!);
-              if (!mounted) return;
               Navigator.pop(context);
             },
           ),
