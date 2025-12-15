@@ -14,18 +14,20 @@ class VaultDetailScreen extends StatefulWidget {
 }
 
 class _VaultDetailScreenState extends State<VaultDetailScreen> {
-  bool showPassword = false;
+  // Default to showing decrypted password on entering detail
+  bool showPassword = true;
 
   @override
   Widget build(BuildContext context) {
     String decryptedPassword;
+    final stored = widget.item.passwordEncrypted.trim();
+
     try {
-      decryptedPassword = EncryptionService.decryptText(
-        widget.item.passwordEncrypted,
-      );
-    } catch (e) {
-      // Fallback if password is not encrypted (old data or encryption failed)
-      decryptedPassword = widget.item.passwordEncrypted;
+      // Decrypt stored password (handles enc: prefix if present)
+      decryptedPassword = EncryptionService.decryptText(stored);
+    } catch (_) {
+      // Fallback: show stored value if decryption fails
+      decryptedPassword = stored;
     }
 
     return Scaffold(
