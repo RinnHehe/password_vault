@@ -3,6 +3,7 @@ import '../../core/database/database_helper.dart';
 import '../../models/vault_item.dart';
 import 'vault_form_screen.dart';
 import 'vault_detail_screen.dart';
+import '../settings/settings_screen.dart';
 
 class VaultListScreen extends StatefulWidget {
   const VaultListScreen({super.key});
@@ -44,7 +45,19 @@ class _VaultListScreenState extends State<VaultListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Password Vault')),
+      appBar: AppBar(
+        title: const Text('Password Vault'),
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: items.isEmpty
           ? Center(
               child: Column(

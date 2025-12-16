@@ -24,7 +24,9 @@ class _VaultFormScreenState extends State<VaultFormScreen> {
       userCtrl.text = widget.item!.username ?? '';
       // Decrypt password for display in form
       try {
-        passCtrl.text = EncryptionService.decryptText(widget.item!.passwordEncrypted);
+        passCtrl.text = EncryptionService.decryptText(
+          widget.item!.passwordEncrypted,
+        );
       } catch (e) {
         // Fallback if password is not encrypted (old data)
         passCtrl.text = widget.item!.passwordEncrypted;
@@ -33,23 +35,29 @@ class _VaultFormScreenState extends State<VaultFormScreen> {
   }
 
   Future<void> _save() async {
-    final encryptedPassword = EncryptionService.encryptText(passCtrl.text);
+    try {
+      final encryptedPassword = EncryptionService.encryptText(passCtrl.text);
 
-    final item = VaultItem(
-      id: widget.item?.id,
-      title: titleCtrl.text,
-      username: userCtrl.text,
-      passwordEncrypted: encryptedPassword,
-      createdAt: DateTime.now().toIso8601String(),
-    );
+      final item = VaultItem(
+        id: widget.item?.id,
+        title: titleCtrl.text,
+        username: userCtrl.text,
+        passwordEncrypted: encryptedPassword,
+        createdAt: DateTime.now().toIso8601String(),
+      );
 
-    if (widget.item == null) {
-      await DatabaseHelper.instance.insertVaultItem(item);
-    } else {
-      await DatabaseHelper.instance.updateVaultItem(item);
+      if (widget.item == null) {
+        await DatabaseHelper.instance.insertVaultItem(item);
+      } else {
+        await DatabaseHelper.instance.updateVaultItem(item);
+      }
+
+      Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to save data')));
     }
-
-    Navigator.pop(context);
   }
 
   @override

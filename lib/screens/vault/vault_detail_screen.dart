@@ -108,6 +108,10 @@ class _VaultDetailScreenState extends State<VaultDetailScreen> {
                   icon: const Icon(Icons.copy),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: decryptedPassword));
+                    // Auto-clear clipboard after 30 seconds for security
+                    Future.delayed(const Duration(seconds: 30), () {
+                      Clipboard.setData(const ClipboardData(text: ''));
+                    });
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Password copied')),
                     );

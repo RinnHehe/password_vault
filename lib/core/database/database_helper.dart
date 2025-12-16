@@ -110,4 +110,22 @@ class DatabaseHelper {
     if (result.isEmpty) return null;
     return result.first['pin_hash'] as String;
   }
+
+  // Update PIN with new hash
+  Future<void> updatePin(String newHash) async {
+    final db = await database;
+    // Delete old PIN and insert new one
+    await db.delete('app_lock');
+    await db.insert('app_lock', {
+      'pin_hash': newHash,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+  }
+
+  // Reset vault: delete all vault items and app lock
+  Future<void> resetVault() async {
+    final db = await database;
+    await db.delete('vault_items');
+    await db.delete('app_lock');
+  }
 }
