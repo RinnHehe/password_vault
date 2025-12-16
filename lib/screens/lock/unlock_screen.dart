@@ -18,6 +18,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
     final inputHash = HashService.hashPin(_pinController.text);
 
     if (inputHash == savedHash) {
+      if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/home');
     } else {
       setState(() => error = 'Wrong PIN');

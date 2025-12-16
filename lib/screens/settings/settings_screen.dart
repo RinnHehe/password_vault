@@ -98,7 +98,7 @@ class _ChangePinScreenState extends State<ChangePinScreen> {
 
     final newHash = HashService.hashPin(newCtrl.text);
     await DatabaseHelper.instance.updatePin(newHash);
-
+    if (!mounted) return;
     Navigator.pop(context);
   }
 

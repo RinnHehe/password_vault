@@ -51,9 +51,10 @@ class _VaultFormScreenState extends State<VaultFormScreen> {
       } else {
         await DatabaseHelper.instance.updateVaultItem(item);
       }
-
+      if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Failed to save data')));

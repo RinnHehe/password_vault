@@ -17,7 +17,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
 
     final hash = HashService.hashPin(_pinController.text);
     await DatabaseHelper.instance.savePin(hash);
-
+    if (!mounted) return;
     Navigator.pushReplacementNamed(context, '/home');
   }
 

@@ -51,6 +51,7 @@ class _VaultDetailScreenState extends State<VaultDetailScreen> {
                   builder: (_) => VaultFormScreen(item: widget.item),
                 ),
               );
+              if (!context.mounted) return;
               Navigator.pop(context);
             },
           ),
@@ -77,6 +78,7 @@ class _VaultDetailScreenState extends State<VaultDetailScreen> {
 
               if (confirm == true) {
                 await DatabaseHelper.instance.deleteVaultItem(widget.item.id!);
+                if (!context.mounted) return;
                 Navigator.pop(context);
               }
             },
