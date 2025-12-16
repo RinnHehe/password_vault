@@ -11,13 +11,29 @@ class VaultListScreen extends StatefulWidget {
   State<VaultListScreen> createState() => _VaultListScreenState();
 }
 
-class _VaultListScreenState extends State<VaultListScreen> {
+class _VaultListScreenState extends State<VaultListScreen>
+    with WidgetsBindingObserver {
   List<VaultItem> items = [];
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadItems();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      // App backgrounded: lock and return to PIN
+      Navigator.pushReplacementNamed(context, '/');
+    }
   }
 
   Future<void> _loadItems() async {
@@ -30,7 +46,21 @@ class _VaultListScreenState extends State<VaultListScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Password Vault')),
       body: items.isEmpty
-          ? const Center(child: Text('Vault is empty'))
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.lock_outline, size: 64, color: Colors.grey),
+                  SizedBox(height: 12),
+                  Text('Your vault is empty', style: TextStyle(fontSize: 18)),
+                  SizedBox(height: 4),
+                  Text(
+                    'Tap + to add your first account',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            )
           : ListView.builder(
               itemCount: items.length,
               itemBuilder: (_, i) {

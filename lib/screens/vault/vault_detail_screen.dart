@@ -14,8 +14,16 @@ class VaultDetailScreen extends StatefulWidget {
 }
 
 class _VaultDetailScreenState extends State<VaultDetailScreen> {
-  // Default to showing decrypted password on entering detail
-  bool showPassword = true;
+  // Default to hiding password for security (user must tap eye icon to show)
+  bool showPassword = false;
+
+  // Auto-hide password after 5 seconds for extra security
+  void _showTemporarily() {
+    setState(() => showPassword = true);
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) setState(() => showPassword = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +57,28 @@ class _VaultDetailScreenState extends State<VaultDetailScreen> {
           IconButton(
             icon: const Icon(Icons.delete),
             onPressed: () async {
-              await DatabaseHelper.instance.deleteVaultItem(widget.item.id!);
-              Navigator.pop(context);
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (_) => AlertDialog(
+                  title: const Text('Delete item?'),
+                  content: const Text('This action cannot be undone.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirm == true) {
+                await DatabaseHelper.instance.deleteVaultItem(widget.item.id!);
+                Navigator.pop(context);
+              }
             },
           ),
         ],
@@ -64,14 +92,17 @@ class _VaultDetailScreenState extends State<VaultDetailScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Text(showPassword ? decryptedPassword : '••••••'),
+                Expanded(
+                  child: Text(
+                    showPassword ? decryptedPassword : '••••••••',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
                 IconButton(
                   icon: Icon(
                     showPassword ? Icons.visibility_off : Icons.visibility,
                   ),
-                  onPressed: () {
-                    setState(() => showPassword = !showPassword);
-                  },
+                  onPressed: _showTemporarily,
                 ),
                 IconButton(
                   icon: const Icon(Icons.copy),
